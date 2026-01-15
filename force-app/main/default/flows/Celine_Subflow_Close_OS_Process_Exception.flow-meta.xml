@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>what_is_PE_type</name>
+        <label>what is PE type ?</label>
+        <locationX>396</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>loop_in_PE_related</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>is_PE_Fraud_check_result_pending</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>loop_in_PE_related.cel_type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>FCP</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>loop_in_PE_related.cel_type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>RES</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>update_PE_to_resolved_OS_Validated</targetReference>
+            </connector>
+            <label>is PE Fraud check result pending</label>
+        </rules>
+    </decisions>
+    <description>Flow to call when you want to Resolved OS PE at some status and process exception type in particular ( currently call in status canceled and status Shipped)</description>
+    <environments>Default</environments>
+    <interviewLabel>Celine OMS Subflow Close OS Process Exception {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Celine OMS Subflow Close OS Process Exception</label>
+    <loops>
+        <name>loop_in_PE_related</name>
+        <label>loop in PE related</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <collectionReference>get_PE_related_to_this_OS</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>what_is_PE_type</targetReference>
+        </nextValueConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>get_PE_related_to_this_OS</name>
+        <label>get PE related to this OS</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>loop_in_PE_related</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OrderSummaryId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>OS_input.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>ProcessException</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>Update all PE related to the Validated Order Summary to Resolved</description>
+        <name>update_PE_to_resolved_OS_Validated</name>
+        <label>Update PE to Resolved (OS Validated)</label>
+        <locationX>264</locationX>
+        <locationY>458</locationY>
+        <connector>
+            <targetReference>loop_in_PE_related</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>loop_in_PE_related.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Resolved</stringValue>
+            </value>
+        </inputAssignments>
+        <object>ProcessException</object>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>get_PE_related_to_this_OS</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>OS_input</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <objectType>OrderSummary</objectType>
+    </variables>
+</Flow>

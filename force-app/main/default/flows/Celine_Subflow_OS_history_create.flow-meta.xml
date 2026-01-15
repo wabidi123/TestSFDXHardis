@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>55.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>This Subflow manage custom history-tracking of OrderSummaries status</description>
+    <environments>Default</environments>
+    <interviewLabel>Celine Subflow OS history create {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Celine OMS Subflow OS history create</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_Order_summary_history_line</name>
+        <label>Create Order summary history line</label>
+        <locationX>176</locationX>
+        <locationY>158</locationY>
+        <inputReference>OSHistoryLine</inputReference>
+    </recordCreates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Create_Order_summary_history_line</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>OSHistoryLine</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <objectType>cel_order_summary_history__c</objectType>
+    </variables>
+</Flow>

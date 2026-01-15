@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>set sales exists and not exported</description>
+        <name>Update_Output_Variable</name>
+        <label>Update Output Variable</label>
+        <locationX>490</locationX>
+        <locationY>674</locationY>
+        <assignmentItems>
+            <assignToReference>Sales_exists_and_Not_exported</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Check if one Delivery group have a delivery method that needs to be allocated</description>
+        <name>Is_DeliveryMethod_need_Allocation</name>
+        <label>Is Not a Sales ODGS ?</label>
+        <locationX>270</locationX>
+        <locationY>458</locationY>
+        <defaultConnector>
+            <targetReference>Is_Sale_Exported</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Allocation</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_through_ODGS.OrderDeliveryMethod.cel_need_allocation__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Loop_through_ODGS</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>check if the sales is exported to Y2</description>
+        <name>Is_Sale_Exported</name>
+        <label>Is Sale Exported ?</label>
+        <locationX>402</locationX>
+        <locationY>566</locationY>
+        <defaultConnector>
+            <targetReference>Update_Output_Variable</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Sales_exported</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_through_ODGS.cel_y2_sales_number__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_through_ODGS.cel_y2_sales_stump__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Loop_through_ODGS</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>check if there is Take Away Sale</description>
+        <name>Is_there_Take_Away_Sale</name>
+        <label>Is there Take Away Sale?</label>
+        <locationX>202</locationX>
+        <locationY>134</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>OrderSummary.cel_global_delivery_type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>TA</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>OrderSummary.cel_global_delivery_type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>MU</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Order_Delivery_Group_Summary</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description>Check if sales exits and not exported</description>
+    <environments>Default</environments>
+    <interviewLabel>Celine OMS Subflow Check Sales Exported {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Celine OMS Subflow Check Sales exits and not Exported</label>
+    <loops>
+        <description>Loop through ODGS</description>
+        <name>Loop_through_ODGS</name>
+        <label>Loop through ODGS</label>
+        <locationX>50</locationX>
+        <locationY>350</locationY>
+        <collectionReference>Order_Delivery_Group_Summary</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Is_DeliveryMethod_need_Allocation</targetReference>
+        </nextValueConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Get Order Delivery Group Summary from Order Summary</description>
+        <name>Order_Delivery_Group_Summary</name>
+        <label>Order Delivery Group Summary</label>
+        <locationX>50</locationX>
+        <locationY>242</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_through_ODGS</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OrderSummaryId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>OrderSummary.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>OrderDeliveryGroupSummary</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>76</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Is_there_Take_Away_Sale</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>input Order Summary</description>
+        <name>OrderSummary</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <objectType>OrderSummary</objectType>
+    </variables>
+    <variables>
+        <name>Sales_exists_and_Not_exported</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+</Flow>

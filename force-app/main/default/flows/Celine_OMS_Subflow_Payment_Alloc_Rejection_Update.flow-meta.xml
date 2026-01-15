@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>set payment alloc to inactive and set OPS amount</description>
+        <name>set_payment_alloc_and_order_payment_summary</name>
+        <label>set payment alloc and order payment summary</label>
+        <locationX>264</locationX>
+        <locationY>458</locationY>
+        <assignmentItems>
+            <assignToReference>go_through_payment_alloc.cel_status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Inactive</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>update_payment_alloc_to_inactive</targetReference>
+        </connector>
+    </assignments>
+    <description>Flow to be called when a FO is Rejected / Cancel</description>
+    <environments>Default</environments>
+    <interviewLabel>Celine_OMS_Payment_Alloc_Update {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Celine OMS Subflow Payment Alloc Rejection Update</label>
+    <loops>
+        <name>go_through_payment_alloc</name>
+        <label>go through payment alloc</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <collectionReference>get_Payment_Alloc_related_to_FO</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>get_order_payment_summary</targetReference>
+        </nextValueConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>get order payment sulmmary linked to payment alloc</description>
+        <name>get_order_payment_summary</name>
+        <label>get order payment summary</label>
+        <locationX>264</locationX>
+        <locationY>350</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>set_payment_alloc_and_order_payment_summary</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>go_through_payment_alloc.cel_order_payment_summary__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrderPaymentSummary</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>get_Payment_Alloc_related_to_FO</name>
+        <label>get Payment Alloc related to FO</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>go_through_payment_alloc</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>cel_fulfillment_order__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>FO_involved.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>cel_status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Active</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>cel_payment_alloc__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>update_Order_payment_summary_amount</name>
+        <label>update Order payment summary amount</label>
+        <locationX>264</locationX>
+        <locationY>674</locationY>
+        <connector>
+            <targetReference>go_through_payment_alloc</targetReference>
+        </connector>
+        <inputReference>get_order_payment_summary</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>update_payment_alloc_to_inactive</name>
+        <label>update payment alloc to inactive</label>
+        <locationX>264</locationX>
+        <locationY>566</locationY>
+        <connector>
+            <targetReference>update_Order_payment_summary_amount</targetReference>
+        </connector>
+        <inputReference>go_through_payment_alloc</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>get_Payment_Alloc_related_to_FO</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>FO_involved</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+        <objectType>FulfillmentOrder</objectType>
+    </variables>
+</Flow>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>is_the_history_status_fraudcheck_pending</name>
+        <label>is the history status fraudcheck pending</label>
+        <locationX>451</locationX>
+        <locationY>276</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>yes_it_s_Fraudcheck_pending_since_120h</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.cel_new_value__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Fraud Check Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>get_order_summary_related</targetReference>
+            </connector>
+            <label>yes it&apos;s Fraudcheck pending since 120h</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>is_the_OS_status_still_FraudCheckPending</name>
+        <label>is the OS status still FraudCheckPending</label>
+        <locationX>297</locationX>
+        <locationY>492</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>yes_it_s_fraudcheck</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>get_order_summary_related.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Fraud Check Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_the_PE_for_FraudCheckPending_since_120h</targetReference>
+            </connector>
+            <label>yes it&apos;s fraudcheck</label>
+        </rules>
+    </decisions>
+    <description>Flow triggered by Created or Updated OrderSummary history, currently only used for FraudCheckPending since 120h</description>
+    <environments>Default</environments>
+    <interviewLabel>Celine_OrderSummaryHistory_flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Celine_OrderSummaryHistory_flow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>get_order_summary_related</name>
+        <label>get order summary related</label>
+        <locationX>297</locationX>
+        <locationY>384</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>is_the_OS_status_still_FraudCheckPending</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.cel_order_summary_id__r.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrderSummary</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <object>cel_order_summary_history__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>Fraud_Check_since_120h</name>
+            <connector>
+                <targetReference>is_the_history_status_fraudcheck_pending</targetReference>
+            </connector>
+            <label>Fraud Check since 120h</label>
+            <offsetNumber>120</offsetNumber>
+            <offsetUnit>Hours</offsetUnit>
+            <recordField>CreatedDate</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>Create_the_PE_for_FraudCheckPending_since_120h</name>
+        <label>Create the PE for FraudCheckPending since 120h</label>
+        <locationX>165</locationX>
+        <locationY>600</locationY>
+        <flowName>Celine_OMS_subflow_create_PE_after_120h</flowName>
+        <inputAssignments>
+            <name>OrderSummaryRecord</name>
+            <value>
+                <elementReference>get_order_summary_related</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
+</Flow>

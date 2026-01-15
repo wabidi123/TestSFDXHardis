@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>55.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Assign_FO_status_to_Validated</name>
+        <label>Assign FO status to Validated</label>
+        <locationX>745</locationX>
+        <locationY>464</locationY>
+        <assignmentItems>
+            <assignToReference>FFrecord.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Validated</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_FO_Status_to_Validated</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Sets_Transfer_Delivery_Date</name>
+        <label>Sets Transfer Delivery Date</label>
+        <locationX>1053</locationX>
+        <locationY>347</locationY>
+        <assignmentItems>
+            <assignToReference>FFrecord.cel_transfer_delivery_date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Assign_FO_status_to_Validated</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>is_status_On_Hold</name>
+        <label>is status On Hold ?</label>
+        <locationX>755</locationX>
+        <locationY>215</locationY>
+        <defaultConnector>
+            <targetReference>Assign_FO_status_to_Validated</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>FFrecord.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>On hold</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Sets_Transfer_Delivery_Date</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description>This Subflow is triggered when SOM receive the Cegid “Validated“ event, if status is On hold, sets transfer delivery date</description>
+    <environments>Default</environments>
+    <interviewLabel>Celine Subflow Validated Y2 status {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Celine OMS Subflow Validated Y2 status</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>FREE_FORM_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_FO_Status_to_Validated</name>
+        <label>Update FO Status to Validated</label>
+        <locationX>745</locationX>
+        <locationY>704</locationY>
+        <inputReference>FFrecord</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>650</locationX>
+        <locationY>48</locationY>
+        <connector>
+            <targetReference>is_status_On_Hold</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>FFrecord</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+        <objectType>FulfillmentOrder</objectType>
+    </variables>
+    <variables>
+        <name>FFrecord_prior</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <objectType>FulfillmentOrder</objectType>
+    </variables>
+</Flow>

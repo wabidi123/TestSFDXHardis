@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Generate Document to Talend</description>
+        <name>Generate_Document</name>
+        <label>Generate Document</label>
+        <locationX>578</locationX>
+        <locationY>384</locationY>
+        <actionName>CEL_INV018_Document_Generation</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>documentIds</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>CEL_INV018_Document_Generation</nameSegment>
+    </actionCalls>
+    <apiVersion>60.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <description>Check the type of the Document</description>
+        <name>Document_Type</name>
+        <label>Document Type ?</label>
+        <locationX>710</locationX>
+        <locationY>276</locationY>
+        <defaultConnectorLabel>Default</defaultConnectorLabel>
+        <rules>
+            <name>Is_Status_Document_New</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.cel_status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>NEW</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Generate_Document</targetReference>
+            </connector>
+            <label>Is Status Document New</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>check if status is GENERATED</description>
+        <name>is_Document_status_GENERATED</name>
+        <label>is Document status GENERATED ?</label>
+        <locationX>182</locationX>
+        <locationY>276</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>GENERATED</name>
+            <conditionLogic>1 AND ( 2 OR 3 OR 4)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.cel_status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>GENERATED</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.cel_status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>NEW</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.cel_status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>IN PROGRESS</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.cel_status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>ERROR</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_EmailTracking_Status</targetReference>
+            </connector>
+            <label>GENERATED</label>
+        </rules>
+    </decisions>
+    <description>Celine OMS Generate Document Flow</description>
+    <environments>Default</environments>
+    <interviewLabel>Celine OMS Generate Document Flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Celine OMS Generate Document Flow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>320</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>is_Document_status_GENERATED</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>cel_status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>NEW</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>cel_status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>GENERATED</stringValue>
+            </value>
+        </filters>
+        <object>cel_document__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <connector>
+                <targetReference>Document_Type</targetReference>
+            </connector>
+            <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <description>Update EmailTracking Status to Ready to Send</description>
+        <name>Update_EmailTracking_Status</name>
+        <label>Update EmailTracking Status</label>
+        <locationX>50</locationX>
+        <locationY>384</locationY>
+        <flowName>Celine_OMS_Check_Documents_Status</flowName>
+        <inputAssignments>
+            <name>emailTrackingId</name>
+            <value>
+                <elementReference>$Record.cel_parent_email_tracking__c</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <variables>
+        <name>emailReadyToSend</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>true</booleanValue>
+        </value>
+    </variables>
+</Flow>

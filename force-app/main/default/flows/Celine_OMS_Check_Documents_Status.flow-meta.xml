@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>assign_false_to_emailReadyToSend</name>
+        <label>assign false to emailReadyToSend</label>
+        <locationX>270</locationX>
+        <locationY>458</locationY>
+        <assignmentItems>
+            <assignToReference>emailReadyToSend</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <isGoTo>true</isGoTo>
+            <targetReference>is_Email_ready_to_send</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <description>is Email ready to send ?</description>
+        <name>is_Email_ready_to_send</name>
+        <label>is Email ready to send ?</label>
+        <locationX>182</locationX>
+        <locationY>800</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Ready_to_send</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>emailReadyToSend</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_EmailTracking_status</targetReference>
+            </connector>
+            <label>Ready to send</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>is_status_not_GENERATED</name>
+        <label>is status not GENERATED ?</label>
+        <locationX>402</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>loop_through_Documents</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>status_is_not_GENERATED</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>loop_through_Documents.cel_status__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>GENERATED</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_false_to_emailReadyToSend</targetReference>
+            </connector>
+            <label>status is not GENERATED</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <interviewLabel>Celine OMS Check Documents Status {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Celine OMS Check Documents Status</label>
+    <loops>
+        <name>loop_through_Documents</name>
+        <label>loop through Documents</label>
+        <locationX>182</locationX>
+        <locationY>242</locationY>
+        <collectionReference>Get_related_Documents_to_the_EmailTrack</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>is_status_not_GENERATED</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>is_Email_ready_to_send</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Get related Documents to the Email Tracking</description>
+        <name>Get_related_Documents_to_the_EmailTrack</name>
+        <label>Get related Documents to the EmailTrack</label>
+        <locationX>182</locationX>
+        <locationY>134</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>loop_through_Documents</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>cel_parent_email_tracking__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>emailTrackingId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>cel_document__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_EmailTracking_status</name>
+        <label>Update EmailTracking status</label>
+        <locationX>50</locationX>
+        <locationY>908</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>emailTrackingId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>cel_status__c</field>
+            <value>
+                <stringValue>READY TO SEND</stringValue>
+            </value>
+        </inputAssignments>
+        <object>cel_email_tracking__c</object>
+    </recordUpdates>
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_related_Documents_to_the_EmailTrack</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>emailReadyToSend</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>true</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <name>emailTrackingId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

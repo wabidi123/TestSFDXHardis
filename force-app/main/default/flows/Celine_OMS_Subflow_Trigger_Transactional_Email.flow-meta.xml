@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Cancelation_Reason</name>
+        <label>Cancelation Reason ?</label>
+        <locationX>446</locationX>
+        <locationY>350</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Not_available_stock_Number_of_rejects_exceeded</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>orderSummaryRecord.cel_cancel_reason__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Not available stock</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>orderSummaryRecord.cel_cancel_reason__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Number of rejects exceeded</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>TRANSACTIONAL_EMAIL_ECO_Shortage_Order_Cancellation</targetReference>
+            </connector>
+            <label>Not available stock | Number of rejects exceeded</label>
+        </rules>
+        <rules>
+            <name>Manual_Fraud_Check_KO</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>orderSummaryRecord.cel_cancel_reason__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Manual Fraud Check KO</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>TRANSACTIONAL_EMAIL_ECO_FraudCheck_KO_Order_Cancellation</targetReference>
+            </connector>
+            <label>Manual Fraud Check KO</label>
+        </rules>
+        <rules>
+            <name>Partial_not_available_stock</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>orderSummaryRecord.cel_cancel_reason__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Partial not available stock</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>get_order_Item_Summary_for_OS</targetReference>
+            </connector>
+            <label>Partial not available stock</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_There_Email_tracking_of_the_order</name>
+        <label>Is There Email tracking of the order ?</label>
+        <locationX>732</locationX>
+        <locationY>242</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>There_is_Email_tracking_of_the_order</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>get_Email_tracking_of_the_order</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Cancelation_Reason</targetReference>
+            </connector>
+            <label>There is Email tracking of the order</label>
+        </rules>
+    </decisions>
+    <description>Subflow used to organise email tracking for OrderSummary with the good parameters deênding channel &amp; cancel reason</description>
+    <environments>Default</environments>
+    <interviewLabel>Celine OMS Subflow Trigger Transactional Email {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Celine OMS Email Tracking OrderSummary</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>get_Email_tracking_of_the_order</name>
+        <label>get Email tracking of the order</label>
+        <locationX>732</locationX>
+        <locationY>134</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Is_There_Email_tracking_of_the_order</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>cel_order_summary__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>orderSummaryRecord.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>cel_email_tracking__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>get_order_Item_Summary_for_OS</name>
+        <label>get order Item Summary for OS</label>
+        <locationX>578</locationX>
+        <locationY>458</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Trigger_OPS_Email_tracking</targetReference>
+        </connector>
+        <filterLogic>1 AND 2 AND ( 3 OR 4 )</filterLogic>
+        <filters>
+            <field>OrderSummaryId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>orderSummaryRecord.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Delivery Charge</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>cel_status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Partially Allocated</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>cel_status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Canceled</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>OrderItemSummary</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>606</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>get_Email_tracking_of_the_order</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>TRANSACTIONAL_EMAIL_ECO_FraudCheck_KO_Order_Cancellation</name>
+        <label>TRANSACTIONAL EMAIL _ ECO FraudCheck KO Order Cancellation</label>
+        <locationX>314</locationX>
+        <locationY>458</locationY>
+        <flowName>Celine_Subflow_Create_Email_Tracking</flowName>
+        <inputAssignments>
+            <name>emailTemplateCode</name>
+            <value>
+                <stringValue>ORDER_CANCELLED_FRAUD_KO</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>orderSummaryRecord</name>
+            <value>
+                <elementReference>orderSummaryRecord</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
+    <subflows>
+        <name>TRANSACTIONAL_EMAIL_ECO_Shortage_Order_Cancellation</name>
+        <label>TRANSACTIONAL EMAIL _ ECO Shortage Order Cancellation</label>
+        <locationX>50</locationX>
+        <locationY>458</locationY>
+        <flowName>Celine_Subflow_Create_Email_Tracking</flowName>
+        <inputAssignments>
+            <name>emailTemplateCode</name>
+            <value>
+                <stringValue>ORDER_CANCELLED_SHORTAGE</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>orderSummaryRecord</name>
+            <value>
+                <elementReference>orderSummaryRecord</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
+    <subflows>
+        <name>Trigger_OPS_Email_tracking</name>
+        <label>Trigger Ord Prod Sum Email tracking</label>
+        <locationX>578</locationX>
+        <locationY>566</locationY>
+        <flowName>Celine_OMS_Subflow_Trigger_OrderProductSummary_Email</flowName>
+        <inputAssignments>
+            <name>OrderItemSummaries</name>
+            <value>
+                <elementReference>get_order_Item_Summary_for_OS</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>OrderSummaryRecord</name>
+            <value>
+                <elementReference>orderSummaryRecord</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <variables>
+        <name>not_available_emailTracking</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <name>orderSummaryRecord</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+        <objectType>OrderSummary</objectType>
+    </variables>
+</Flow>
