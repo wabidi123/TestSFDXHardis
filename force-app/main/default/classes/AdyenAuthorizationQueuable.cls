@@ -2,6 +2,7 @@ public with sharing class AdyenAuthorizationQueuable implements Queueable {
     // Attributes
     private cel_Payment_Result__e event;
 
+    
     // Constructors
     public AdyenAuthorizationQueuable(cel_Payment_Result__e event) {
         this.event = event;
